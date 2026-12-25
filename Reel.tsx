@@ -70,7 +70,7 @@ export default function Reel({ meta, edit, tilt, locked, live, progress, onRotat
       {progress !== null && <svg viewBox="-104 -104 208 208" className="progress" aria-hidden="true"><circle r="100" /><circle r="100" pathLength="100" className="far" strokeDasharray={progress < 1 ? `${Math.max(1, progress * 100)} 200` : undefined} /></svg>}
       <div className="spin rider" style={angle}>
         <div className="picture" ref={picture} style={{ width: `${meta.w / diagonal * 100}%`, height: `${meta.h / diagonal * 100}%` }}>
-          <div className="screen">{children}{live && <div className="cut" style={at} />}</div>
+          <div className="screen">{children}{(live || edit.crop) && <div className="cut" style={at} />}</div>
           {live && <div className="crop" data-sideways={quarters % 2 || undefined} data-full={!edit.crop || undefined} style={at} onPointerDown={e => crop(e, 'm')}>
             {HANDLES.map(m => <span key={m} data-m={m} className={m.length > 1 ? 'corner' : 'side'} onPointerDown={e => crop(e, m)} />)}
           </div>}

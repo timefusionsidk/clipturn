@@ -246,7 +246,7 @@ export default function App() {
             {stage === 'busy' && <div role="status">
               <h1>{step}</h1>
               <p className="big">{Math.round(prog * 100)}%</p>
-              <p>{secs} seconds so far. The first export takes longer because the video engine has to load. Keep this tab open.</p>
+              <p>{secs} {secs === 1 ? 'second' : 'seconds'} so far. The first export takes longer because the video engine has to load. Keep this tab open.</p>
               <div className="row"><button type="button" className="line" onClick={cancel}>Cancel</button></div>
             </div>}
             {result && <>
