@@ -10,7 +10,7 @@ export default function Legal({ page }: { page: string }) {
   return (
     <div className="app"><Header />
       <main className="legal">
-        <a href="/">Back to ClipTurn</a>
+        <a href={import.meta.env.BASE_URL}>Back to ClipTurn</a>
         <h1>{title}</h1>
         {paras.map(p => <p key={p}>{p}</p>)}
       {page === 'contact' && <a href="mailto:timefusions.idk@gmail.com" className="primary">timefusions.idk@gmail.com</a>}
