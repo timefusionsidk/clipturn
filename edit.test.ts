@@ -3,7 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdtempSync, writeFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { buildArgs, outDims, type Edit, type Out } from './edit'
+import { buildArgs, dragRect, fitRect, outDims, turnRect, type Edit, type Out } from './edit'
 import { parseT } from './time'
 const FF = process.env.FFMPEG || 'ffmpeg'
 const has = spawnSync(FF, ['-version']).status === 0
@@ -15,6 +15,23 @@ function run(e: Edit, o: Out) { const dir = mkdtempSync(join(tmpdir(), 'ct-')); 
 describe('helpers', () => {
   it('parses times', () => { expect(parseT('1:05.5')).toBe(65.5); expect(parseT('0:00:12.500')).toBe(12.5); expect(parseT('abc')).toBeNull(); expect(parseT('-1')).toBeNull() })
   it('swaps dimensions on 90° rotation and keeps crop even', () => { expect(outDims(meta, { ...base, rot: 90 }, out)).toEqual({ w: 240, h: 320 }); expect(outDims(meta, { ...base, crop: { x: 0, y: 0, w: 101, h: 51 } }, out)).toEqual({ w: 100, h: 50 }); expect(outDims({ ...meta, h: 2160, w: 3840 }, base, { ...out, maxH: 720 }).h).toBe(720) })
+  it('keeps a crop on the same part of the picture when it turns', () => {
+    const c = { x: 10, y: 20, w: 100, h: 50 }
+    expect(turnRect(c, 320, 240, 1)).toEqual({ x: 170, y: 10, w: 50, h: 100 })
+    expect(turnRect(c, 320, 240, 2)).toEqual({ x: 210, y: 170, w: 100, h: 50 })
+    expect(turnRect(turnRect(c, 320, 240, 1), 240, 320, 3)).toEqual(c)
+  })
+  it('drags a crop without leaving the frame or losing a locked shape', () => {
+    const c = { x: 20, y: 20, w: 160, h: 90 }
+    expect(dragRect(c, 'm', 999, -999, 320, 240, null)).toEqual({ x: 160, y: 0, w: 160, h: 90 })
+    expect(dragRect(c, 'nw', 999, 999, 320, 240, null)).toEqual({ x: 164, y: 94, w: 16, h: 16 })
+    for (const mode of ['nw', 'ne', 'sw', 'se', 'n', 'e', 's', 'w']) for (const d of [-999, -40, 40, 999]) {
+      const r = dragRect(c, mode, d, d, 320, 240, 16 / 9)
+      expect(Math.abs(r.w / r.h - 16 / 9)).toBeLessThan(0.06)
+      expect(r.x >= 0 && r.y >= 0 && r.x + r.w <= 320 && r.y + r.h <= 240).toBe(true)
+    }
+  })
+  it('fits the largest crop of a shape', () => { expect(fitRect(320, 240, 1)).toEqual({ x: 40, y: 0, w: 240, h: 240 }); expect(fitRect(320, 240, 16 / 9)).toEqual({ x: 0, y: 30, w: 320, h: 180 }) })
 })
 describe.skipIf(!has)('ffmpeg end-to-end', () => {
   it('trims accurately', () => { const r = run({ ...base, start: 1, end: 3 }, out); expect(r.dur).toBeCloseTo(2, 0) }, 60000)
