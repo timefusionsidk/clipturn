@@ -11,4 +11,4 @@ Quality checks: `npm run lint`, `npm test` (unit tests; end-to-end FFmpeg checks
 Known limits: reverse is capped at 60 s; very large files can exhaust browser memory (esp. phones); the backwards preview is silent; dark mode is the light bulb in the header.
 
 Files: `App.tsx` holds the state and the controls, `Reel.tsx` the reel, rotation and crop frame, `Strip.tsx` the film and trim ends, `edit.ts` the crop maths and FFmpeg arguments, `Page.tsx` the header, notes and footer.
-Look: Timefusionsidk brand, page colour #c4b1ff. Orange (#ff5c2b) is kept for things you can grab and for export progress. `public/sample.*` is a clip from the Timefusionsidk film "The Drawn Bird"; the WEBM is only used by browsers without H.264.
+Look: Timefusionsidk brand, page colour #c4b1ff. Orange (#ff5c2b) is kept for things you can grab and for export progress. `public/sample.*` is a clip from the Timefusionsidk film "The Drawn Bird", with the sound of its first cut, which has no narration (the later voice-over may not be used commercially); the WEBM is only used by browsers without H.264.
